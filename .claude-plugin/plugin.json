@@ -1,6 +1,18 @@
 {
   "name": "worktree-beacon",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tints each Claude window by worktree and shows a loud title band, warning when sessions share a repo.",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "colorBy": {
+      "type": "string",
+      "title": "Colour by",
+      "description": "window: every session gets its own colour (default). repo: all sessions on the same repository share a colour.",
+      "options": [
+        "window",
+        "repo"
+      ],
+      "default": "window"
+    }
+  }
 }

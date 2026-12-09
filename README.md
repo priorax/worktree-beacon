@@ -12,9 +12,9 @@ When you run 4–8 full-screen Claude Code sessions across virtual desktops, sev
 
 ## What it does
 
-**1. Tints the whole terminal window per worktree.** Each worktree path hashes to its own dark background colour, set through the terminal's OSC 11 escape sequence. You can tell windows apart from across the room, before reading anything. The original background comes back when the session exits.
+**1. Tints the whole terminal window.** Each session gets its own dark background colour (or one per repo, see [Configuration](#configuration)), set through the terminal's OSC 11 escape sequence. You can tell windows apart from across the room, before reading anything. The original background comes back when the session exits.
 
-**2. A band above the prompt**, in the worktree's colour, right where you type:
+**2. A band above the prompt**, in the same colour, right where you type:
 
 ```
  ✱ Auth refactor   ▸ api / feat-auth (feat/auth)                     last reply 7m ago
@@ -63,6 +63,16 @@ claude plugin install worktree-beacon --marketplace priorax/worktree-beacon
 
 Answer `y` to add the marketplace, and pick the user scope. Already-open sessions pick it up after `/reload-plugins`.
 
+## Configuration
+
+| Setting | Values | Default |
+|---|---|---|
+| `colorBy` | `window`: every session gets its own colour. `repo`: all sessions on the same repository (any worktree) share a colour. | `window` |
+
+Change it in `/config`, on the plugin's row. A change reloads the mod.
+
+In `window` mode the colour comes from the session id, so it stays the same across `/resume`.
+
 ## Requirements
 
 - Claude Code with mod (hooks module) support. Built against 2.1.340.
@@ -76,11 +86,11 @@ Answer `y` to add the marketplace, and pick the user scope. Already-open session
   - reads the newest `custom-title` or `ai-title` row from the transcript
   - lists live sessions from Claude Code's registry and keeps those whose common git dir matches
   - writes the tint to the `claude` process's tty (hooks have no terminal of their own)
-- `hooks/lib.ts`: maps a worktree path to its colours, and formats "7m ago".
+- `hooks/lib.ts`: hashes the session id (or repo path) to its colours, and formats "7m ago".
 - `tests/band.test.tsx`: run with `claude plugin test .`
 
 ## Known limits
 
-- Colours come from a hash, so two worktrees can occasionally get similar hues.
+- Colours come from a hash, so two windows can occasionally get similar hues.
 - A move to another worktree mid-session shows up within 30 seconds, not instantly.
 - The tint is set per terminal surface (tab or split), not per OS window.

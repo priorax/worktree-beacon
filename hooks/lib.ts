@@ -1,4 +1,4 @@
-// shortcut: hue comes from a hash of the worktree path, so two worktrees can land on
+// shortcut: hue comes from a hash (session id or repo path), so two windows can land on
 // similar hues; if that bites, map paths to hand-picked colours instead.
 export function colorsFor(path: string): { tint: string; band: string } {
   let h = 2166136261

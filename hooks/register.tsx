@@ -34,7 +34,7 @@ const base = (p: string) => p.replace(/\/+$/, '').split('/').pop() ?? p
 const where = ($: $, cwd: string) =>
   git($, cwd, 'rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir').then(s => s.split('\n'))
 
-async function probe($: $, me: string): Promise<Beacon> {
+async function probe($: $, me: string, colorBy: string): Promise<Beacon> {
   const { transcriptPath } = await $.session.info()
   const cfg = transcriptPath.split('/').slice(0, -3).join('/') // <cfg>/projects/<slug>/<id>.jsonl
   const cwd = await $.session.cwd()
@@ -61,21 +61,25 @@ async function probe($: $, me: string): Promise<Beacon> {
     }
   }
 
+  const id = await $.session.id()
+
   return {
-    title: await titleOf($, cfg, await $.session.id()),
+    title: await titleOf($, cfg, id),
     repo: common ? base(common.replace(/\/\.git$/, '')).replace(/\.git$/, '') : base(cwd),
     worktree: base(root),
     branch: common ? await git($, cwd, 'rev-parse', '--abbrev-ref', 'HEAD') : '',
     peers,
-    ...colorsFor(root),
+    // window: the session id hashes to a stable "random" colour; repo: shared by every worktree of it
+    ...colorsFor(colorBy === 'repo' ? common || root : id),
   }
 }
 
 let me = '' // this session's claude pid
+let colorBy = 'window'
 let tinted = ''
 
 async function refresh($: $) {
-  const b = await probe($, me)
+  const b = await probe($, me, colorBy)
   await update($, beacon, () => b)
   await update($, now, () => Date.now())
   if (b.tint !== tinted) {
@@ -84,7 +88,9 @@ async function refresh($: $) {
   }
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  colorBy = String(options.colorBy ?? 'window')
+
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
