@@ -1,0 +1,6 @@
+{
+  "name": "worktree-beacon",
+  "version": "0.1.0",
+  "description": "Tints each Claude window by worktree and shows a loud title band, warning when sessions share a repo.",
+  "types": "./types/index.d.ts"
+}

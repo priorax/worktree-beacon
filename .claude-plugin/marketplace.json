@@ -1,0 +1,5 @@
+{
+  "name": "worktree-beacon",
+  "owner": { "name": "priorax" },
+  "plugins": [{ "name": "worktree-beacon", "source": "./" }]
+}
